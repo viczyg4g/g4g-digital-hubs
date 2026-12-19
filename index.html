@@ -11,9 +11,9 @@
 window.CONFIG = {
 brand: "G4G Digital Hubs",
 whatsapp: "2348025005145",        // leads chat to this number
-sheetUrl: "",                     // Google Apps Script /exec URL
+sheetUrl: "https://script.google.com/macros/s/AKfycbzg3fDZi2UOPXVKklvOypkvehnl_zhWNi6OgmejMDvEE1yDVUGMC9zLCruIWZHMLu51QA/exec",  // G4G Leads Google Sheet (every form submission lands here)
 bookingUrl: "",                   // e.g. https://calendar.app.google/xxxx
-pixelId: "",                      // Meta Pixel ID
+pixelId: "",                      // Meta Pixel ID — optional. Ads optimize for Landing Page Views so this is not required to run. To add retargeting/conversion tracking, create a G4G pixel in Meta Events Manager and paste its ID here.
 portfolioUrl: "https://tobi-portfolio-murex.vercel.app",
 videoUrl: "",                     // e.g. "video/ai-recommend.mp4" — shows in "Why work with us"
 showcase: [
@@ -722,13 +722,13 @@ const n = items.length; let idx = 0, drag = 0;
 const phones = items.map((it, k) => {
 const el = document.createElement('div');
 el.className = 'sc-phone';
-el.innerHTML = '<div class="scr"><div class="island"></div><div class="poster" style="background:'+it.bg+'"><b>'+it.name+'</b><small>'+it.tag+'</small></div><div class="cover"></div><span class="tap">Tap to scroll the site</span><button class="sc-done" type="button">Done</button></div>';
+el.innerHTML = '<div class="scr"><div class="island"></div><div class="poster" style="background:'+it.bg+'"><b>'+it.name+'</b><small>'+it.tag+'</small></div><div class="cover"></div><span class="tap">Tap to open the live site &#8599;</span></div>';
 stage.appendChild(el);
 const d = document.createElement('button'); d.setAttribute('role','tab'); d.setAttribute('aria-label', it.name); d.onclick = () => go(k); dots.appendChild(d);
-el.querySelector('.sc-done').addEventListener('click', ev => { ev.stopPropagation(); el.classList.remove('live'); });
+const scDone = el.querySelector('.sc-done'); if (scDone) scDone.addEventListener('click', ev => { ev.stopPropagation(); el.classList.remove('live'); });
 return el;
 });
-const framed = window.top !== window; // inside a preview: skip live iframes
+const framed = true; // always show clean static preview; never embed live iframes (some sites block embedding → broken frames)
 function ensureFrame(k){
 const el = phones[k], it = items[k]; if (el.dataset.ready) return; el.dataset.ready = 1;
 const scr = el.querySelector('.scr'), poster = el.querySelector('.poster');
@@ -785,7 +785,7 @@ if (!down) return; down = false; stage.classList.remove('dragging');
 if (moved) { const shift = Math.round(-drag); drag = 0; go(idx + shift); return; }
 if (!target) return;
 const k = phones.indexOf(target);
-if (k === idx) { target.classList.add('live'); } else go(k);
+if (k === idx) { window.open(items[k].url, '_blank', 'noopener'); } else go(k);
 });
 window.addEventListener('resize', () => { phones.forEach(scaleFrame); layout(); });
 layout();
